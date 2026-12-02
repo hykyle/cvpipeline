@@ -1,0 +1,41 @@
+import logging
+import argparse
+import logger.log as log
+from config import AppConfig
+import multiprocessing as mp
+from inference.all_model_mgr import init_model_pools
+from stream.worker import init_stream_workers
+
+
+def main(yaml_path: str):
+    cfg = AppConfig.load_yaml(yaml_path)
+    log.info(cfg.model_dump_json())
+
+    # 初始化所有模型推理池（模型子进程，主进程创建 result_q 并注册进 dispatcher）
+    model_pools = init_model_pools(cfg.models)
+
+    # 逐个启动相机流进程
+    worker_processes = init_stream_workers(cfg.cameras, model_pools)
+
+    # 等待所有流进程退出
+    for proc in worker_processes:
+        proc.join()
+
+
+if __name__ == "__main__":
+    mp.freeze_support()  # exe打包必须设置
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-c", "--config", default="config.yaml")
+    args = parser.parse_args()
+
+    log.setup_logging(
+        log_dir="logs",
+        log_file="app.log",
+        level=logging.INFO,
+        max_bytes=100 * 1024 * 1024,
+        backup_count=10,
+        console=True,  # 是否终端打印
+    )
+
+    main(args.config)
