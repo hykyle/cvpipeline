@@ -41,17 +41,17 @@ class GlobalResultDispatcher:
             for rq in self.model_result_qs:
                 while True:
                     try:  # 完全遍历每个模型返回队列:(worker_id,task_id,node_id,status,res)
-                        worker_id, task_id, node_id, ok, res = rq.get_nowait()
+                        task_result = rq.get_nowait()
                     except queue.Empty:
                         break
                     has_data = True  # 只要取出一条消息，标记有数据
                     with self.route_lock:  # 路由转发
-                        reply_q = self.route.get(worker_id)
+                        reply_q = self.route.get(task_result.worker_id)
                     if reply_q is None:
                         continue
 
                     try:  # 将模型推理结果写回请求任务的响应队列
-                        reply_q.put_nowait((task_id, node_id, ok, res))
+                        reply_q.put_nowait(task_result)
                     except queue.Full:
                         pass  # worker队列满，丢弃，上层超时兜底
 

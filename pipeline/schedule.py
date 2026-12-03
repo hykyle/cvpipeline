@@ -1,4 +1,5 @@
 from __future__ import annotations
+import time
 from typing import Any
 from config import CameraConfig, PipeStep
 from registry.registry import OP_REGISTRY
@@ -50,14 +51,13 @@ class PipeScheduler:
     def run(
         self,
         frame: Any,
-        ts: float,
     ) -> dict[str, Any]:
         """注意传入的frame若外出是复用buffer,则需要copy后传入"""
         # 构造上下文
         ctx = FrameContext(
             camera_cfg=self.camera_cfg,
             frame=frame,
-            ts=ts,
+            ts=time.time(),
             reply_q=self.reply_q,
             model_pools=self.model_pools,
         )

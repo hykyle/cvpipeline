@@ -31,7 +31,7 @@ models:
 
 # ==============================
 # 预定义可复用的串行处理流水线模板, pipeline_ref 引用
-# 链路如：preprocess -> person infer -> bbox_crop -> helmet infer -> analyze -> save_snapshot -> push_alarm
+# 链路如：preprocess -> person_infer -> bbox_crop -> helmet_infer -> analyze -> save_snapshot -> push_alarm
 pipelines:
   # 头盔检测流水线
   helmet_pipeline:
@@ -63,48 +63,26 @@ pipelines:
   - op: push_alarm
     input_key: helmet_alert
     params:
-      url: ""
+      url: "http://127.0.0.1:8080/api/alarm/gate01"
       timeout: 3.0
   # 人物入侵流水线
   intrusion_pipeline:
-  - op: preprocess
-    params:
-      resize: [ 640, 640 ]
-  - op: yolo_detect
+  - op: object_detect
     model: person
     params: {}
     output_key: intruder
   - op: intrusion_check
     params:
       min_conf: 0.35
-      roi_key: camera_roi
     output_key: intrusion_alert
-  - op: save_snapshot
-    input_key: intrusion_alert
-    params:
-      save_dir: "./snapshot"
-      filename_tpl: "{camera_id}_{ts:.0f}.jpg"
-  - op: push_alarm
-    input_key: intrusion_alert
-    params:
-      url: ""
-      timeout: 3.0
 
 # ==============================
 # 相机实例列表
 # pipeline_ref：引用上方流水线模板
 # 差异化：rtsp地址、ROI区域、独立告警地址、采样帧率
 cameras:
-- camera_id: gate-01
-  source: rtsp://admin:123456@10.0.0.11:554/stream1
-  sample_fps: 5
-  roi: [ 0.0, 0.0, 1.0, 1.0 ]
-  pipeline_ref: helmet_pipeline
-  alarm_url: "http://127.0.0.1:8080/api/alarm/gate01"
-
 - camera_id: gate-02
-  source: rtsp://admin:123456@10.0.0.11:554/stream2
+  source: data/person.mp4
   sample_fps: 5
   roi: [ 0.0, 0.0, 1.0, 1.0 ]
   pipeline_ref: intrusion_pipeline
-  alarm_url: "http://127.0.0.1:8080/api/alarm/gate02"

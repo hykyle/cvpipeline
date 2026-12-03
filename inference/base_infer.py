@@ -11,34 +11,42 @@ import multiprocessing as mp
 
 @dataclass(slots=True)
 class DetectBox:
-    xyxy: list[float]
-    conf: float
-    cls_id: int
-    cls_name: str
+    """目标检测的对象结构体"""
+
+    xyxy: list[float]  # 边界框
+    conf: float  # 置信度
+    cls_id: int  # 标签id
+    cls_name: str  # 标签名称
 
 
 @dataclass(slots=True)
 class DetectPayload:
-    orig_shape: tuple[int, int]
-    detections: list[DetectBox]
-    speed: dict[str, float]
+    """目标检测的结果结构体"""
+
+    orig_shape: tuple[int, int]  # 原图尺寸
+    detections: list[DetectBox]  # 对象列表
+    speed: dict[str, float]  # 检测速度
 
 
 @dataclass(slots=True)
 class InferTask:
-    worker_id: str
-    node_id: str
-    task_id: str
-    image: np.ndarray
+    """模型服务的推理任务的通用请求"""
+
+    worker_id: str  # 视频流名称
+    node_id: str  # 流水线节点名称
+    task_id: str  # 当前任务uuid
+    image: np.ndarray  # 帧图像
 
 
 @dataclass(slots=True)
 class InferResult:
-    worker_id: str
-    node_id: str
-    task_id: str
-    ok: bool
-    data: Any
+    """模型服务的推理结果的通用响应"""
+
+    worker_id: str  # 视频流名称
+    node_id: str  # 流水线节点名称
+    task_id: str  # 当前任务uuid
+    ok: bool  # 推理是否正常
+    data: Any  # 推理任务结果，如: DetectPayload
 
 
 class BaseInferPool(ABC):

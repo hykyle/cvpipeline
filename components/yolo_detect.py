@@ -1,8 +1,10 @@
 import queue
+import logger.log as log
 from pipeline.schedule import FrameContext
 from registry.registry import reg_op
 from config import PipeStep
-from typing import Any
+from typing import Any, cast
+from inference.base_infer import InferResult, DetectPayload
 
 
 @reg_op("object_detect")
@@ -21,13 +23,24 @@ def op_object_detect(
         return None
 
     try:
-        recv_task_id, recv_node_id, status, payload = ctx.reply_q.get(timeout=timeout)
+        infer_result = ctx.reply_q.get(timeout=timeout)
+        if infer_result is not None:
+            result = cast(InferResult, infer_result)
+        else:
+            log.warning("infer result is None", worker_id, node_id)
+            return None
     except queue.Empty:
+        log.warning("get infer result timeout", worker_id, node_id, timeout)
         return None
 
-    if recv_task_id != task_id or recv_node_id != node_id:
-        return None
+    log.info(result)
 
-    if status == "ok":
-        return payload
-    return None
+    if result.task_id != task_id:
+        log.warning("task_id is not equal!", result.worker_id, result.task_id, task_id)
+        # return None
+
+    if not result.ok:
+        log.warning("infer task is Fault!", result.worker_id, result.task_id)
+        # return None
+
+    return infer_result.data
