@@ -13,7 +13,7 @@ import multiprocessing as mp
 class DetectBox:
     """目标检测的对象结构体"""
 
-    xyxy: list[float]  # 边界框
+    xyxy: list[int]  # 边界框
     conf: float  # 置信度
     cls_id: int  # 标签id
     cls_name: str  # 标签名称
@@ -32,8 +32,7 @@ class DetectPayload:
 class InferTask:
     """模型服务的推理任务的通用请求"""
 
-    worker_id: str  # 视频流名称
-    node_id: str  # 流水线节点名称
+    worker_id: str  # 视频流工作进程名称
     task_id: str  # 当前任务uuid
     image: np.ndarray  # 帧图像
 
@@ -42,8 +41,7 @@ class InferTask:
 class InferResult:
     """模型服务的推理结果的通用响应"""
 
-    worker_id: str  # 视频流名称
-    node_id: str  # 流水线节点名称
+    worker_id: str  # 视频流工作进程名称
     task_id: str  # 当前任务uuid
     ok: bool  # 推理是否正常
     data: Any  # 推理任务结果，如: DetectPayload
@@ -51,7 +49,7 @@ class InferResult:
 
 class BaseInferPool(ABC):
     @abstractmethod
-    def submit_task(self, worker_id: str, node_id: str, img: np.ndarray) -> str | None:
+    def submit_task(self, worker_id: str, img: np.ndarray) -> str | None:
         pass
 
     @abstractmethod
@@ -69,10 +67,9 @@ class InferPoolProxy(BaseInferPool):
     def __init__(self, task_q: mp.Queue):
         self.task_q = task_q
 
-    def submit_task(self, worker_id: str, node_id: str, img: np.ndarray) -> str | None:
+    def submit_task(self, worker_id: str, img: np.ndarray) -> str | None:
         task = InferTask(
             worker_id=worker_id,
-            node_id=node_id,
             task_id=str(uuid.uuid4()),
             image=img,
         )

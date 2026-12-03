@@ -1,5 +1,6 @@
 from __future__ import annotations
 import time
+import numpy as np
 from typing import Any
 from config import CameraConfig, PipeStep
 from registry.registry import OP_REGISTRY
@@ -12,22 +13,35 @@ class FrameContext:
     单帧执行上下文，贯穿整条流水线
     """
 
-    __slots__ = ("camera_cfg", "frame", "ts", "cache", "reply_q", "model_pools")
+    __slots__ = (
+        "camera_cfg",
+        "work_id",
+        "frame",
+        "ts",
+        "cache",
+        "reply_q",
+        "model_pools",
+    )
 
     def __init__(
         self,
         camera_cfg: CameraConfig,
         frame: Any,
-        ts: float,
         reply_q: mp.Queue,
         model_pools: dict[str, BaseInferPool],
     ):
         self.camera_cfg = camera_cfg
+        self.work_id = camera_cfg.camera_id
         self.frame = frame
-        self.ts: float = ts
+        self.ts = time.time()
         self.cache: dict[str, Any] = {}
         self.reply_q: mp.Queue = reply_q
         self.model_pools: dict[str, BaseInferPool] = model_pools
+
+    def submit_task(self, model: str, img: np.ndarray) -> str | None:
+        """提交任务到指定模型的推理线程池队列"""
+        pool = self.model_pools[model]
+        return pool.submit_task(self.work_id, img)
 
 
 class PipeScheduler:
@@ -57,7 +71,6 @@ class PipeScheduler:
         ctx = FrameContext(
             camera_cfg=self.camera_cfg,
             frame=frame,
-            ts=time.time(),
             reply_q=self.reply_q,
             model_pools=self.model_pools,
         )

@@ -55,7 +55,6 @@ class YoloDetectReplica:
     def _warmup(self):
         imgsz = self.model_cfg.imgsz
         warmup_batch = min(2, self.batch_size)
-        # 构造和业务完全一致：uint8 BGR 图片数组
         dummy_imgs = [
             np.random.randint(0, 255, (imgsz, imgsz, 3), dtype=np.uint8)
             for _ in range(warmup_batch)
@@ -118,7 +117,6 @@ class YoloDetectReplica:
                     self.result_q.put(
                         InferResult(
                             worker_id=task.worker_id,
-                            node_id=task.node_id,
                             task_id=task.task_id,
                             ok=False,
                             data=e,
@@ -131,7 +129,7 @@ class YoloDetectReplica:
                 det_list = []
                 if len(res.boxes) > 0:
                     # 全部挪到CPU，转numpy
-                    xyxy_arr = res.boxes.xyxy.cpu().numpy()
+                    xyxy_arr = res.boxes.xyxy.cpu().numpy().round().astype(np.int32)
                     conf_arr = res.boxes.conf.cpu().numpy()
                     cls_arr = res.boxes.cls.cpu().numpy().astype(int)
                     for xyxy, conf, cls_id in zip(xyxy_arr, conf_arr, cls_arr):
@@ -151,7 +149,6 @@ class YoloDetectReplica:
                 self.result_q.put(
                     InferResult(
                         worker_id=task.worker_id,
-                        node_id=task.node_id,
                         task_id=task.task_id,
                         ok=True,
                         data=payload,

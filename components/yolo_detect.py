@@ -12,35 +12,28 @@ def op_object_detect(
     ctx: FrameContext,
     in_data: Any,
     step: PipeStep,
-):
+) -> DetectPayload | None:
     """提交推理任务，等待获取推理结果"""
-    worker_id = ctx.camera_cfg.camera_id
-    node_id = f"{worker_id}_{step.output_key or step.op}"
-    timeout = float(step.params.get("timeout", 1.0))
-    pool = ctx.model_pools[str(step.model)]
-    task_id = pool.submit_task(worker_id, node_id, in_data)
+    # 提交任务到推理线程池队列
+    task_id = ctx.submit_task(str(step.model), in_data)
     if task_id is None:
+        log.warning("submit task fault!", work_id=ctx.work_id, node_id=step.op)
         return None
 
-    try:
+    try:  # 超时等待推理返回队列的结果
+        timeout = float(step.params.get("timeout", 1.0))
         infer_result = ctx.reply_q.get(timeout=timeout)
         if infer_result is not None:
             result = cast(InferResult, infer_result)
         else:
-            log.warning("infer result is None", worker_id, node_id)
+            log.warning("infer result is None", ctx.work_id, step.op)
             return None
     except queue.Empty:
-        log.warning("get infer result timeout", worker_id, node_id, timeout)
+        log.warning("get infer result timeout", ctx.work_id, step.op, timeout)
         return None
-
-    log.info(result)
 
     if result.task_id != task_id:
         log.warning("task_id is not equal!", result.worker_id, result.task_id, task_id)
-        # return None
-
     if not result.ok:
         log.warning("infer task is Fault!", result.worker_id, result.task_id)
-        # return None
-
-    return infer_result.data
+    return result.data

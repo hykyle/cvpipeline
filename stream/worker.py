@@ -25,8 +25,7 @@ def init_stream_workers(
         reply_q = mp.Queue(maxsize=8)
 
         # 注册到全局分发器路由表
-        worker_id = cam_cfg.camera_id
-        dispatcher.register_worker(worker_id, reply_q)
+        dispatcher.register_worker(cam_cfg.camera_id, reply_q)
 
         #  将 reply_q 传给子进程
         p = log.wrap_spawn_process(
