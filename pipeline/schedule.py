@@ -26,7 +26,7 @@ class FrameContext:
     def __init__(
         self,
         camera_cfg: CameraConfig,
-        frame: Any,
+        frame: np.ndarray,
         reply_q: mp.Queue,
         model_pools: dict[str, BaseInferPool],
     ):
@@ -64,7 +64,7 @@ class PipeScheduler:
 
     def run(
         self,
-        frame: Any,
+        frame: np.ndarray,
     ) -> dict[str, Any]:
         """注意传入的frame若外出是复用buffer,则需要copy后传入"""
         # 构造上下文

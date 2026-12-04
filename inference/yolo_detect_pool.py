@@ -9,7 +9,7 @@ import threading
 import logger.log as log
 from config import ModelConfig
 from inference.result_dispatcher import dispatcher
-from inference.yolo_replica import YoloDetectPool
+from inference.yolo_detect_replica import YoloDetectPool
 from inference.base_infer import BaseInferPool, InferTask, InferResult, InferPoolProxy
 
 
@@ -52,7 +52,6 @@ def _infer_process_entry(model_cfg: ModelConfig, task_q: mp.Queue, result_q: mp.
                 result_q.put(
                     InferResult(
                         worker_id=task.worker_id,
-                        node_id=task.node_id,
                         task_id=task.task_id,
                         ok=False,
                         data=queue.Full("replica full"),
@@ -82,7 +81,7 @@ class YoloDetectPoolProcess(BaseInferPool):
         )
         self.proc.start()
 
-    def submit_task(self, worker_id: str, node_id: str, img: np.ndarray) -> str | None:
+    def submit_task(self, worker_id: str, str, img: np.ndarray) -> str | None:
         """
         提交推理任务
         :param worker_id: stream worker唯一标识（camera_id）
@@ -91,7 +90,6 @@ class YoloDetectPoolProcess(BaseInferPool):
         """
         task = InferTask(
             worker_id=worker_id,
-            node_id=node_id,
             task_id=str(uuid.uuid4()),
             image=img,
         )

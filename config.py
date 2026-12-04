@@ -9,6 +9,7 @@ class ModelType(str, Enum):
     """配置文件限定支持的模型类型"""
 
     yolo_detect = "yolo_detect"
+    yolo_segment = "yolo_segment"
 
 
 class RuntimeConfig(BaseModel):

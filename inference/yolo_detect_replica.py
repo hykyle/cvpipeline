@@ -1,4 +1,3 @@
-# inference/yolo_replica.py
 import threading
 import queue
 import time
@@ -136,7 +135,7 @@ class YoloDetectReplica:
                         det_list.append(
                             DetectBox(
                                 xyxy=xyxy.tolist(),
-                                conf=float(conf),
+                                conf=int(conf * 100) / 100,  # 截短小数位长度
                                 cls_id=int(cls_id),
                                 cls_name=res.names[cls_id],
                             )

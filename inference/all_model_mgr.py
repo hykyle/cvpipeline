@@ -1,6 +1,6 @@
 from config import ModelConfig, ModelType
 from inference.base_infer import BaseInferPool
-from inference.yolo_pool_mp import YoloDetectPoolProcess
+from inference.yolo_detect_pool import YoloDetectPoolProcess
 
 
 def init_model_pools(

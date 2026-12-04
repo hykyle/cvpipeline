@@ -40,11 +40,11 @@ class GlobalResultDispatcher:
             has_data = False
             for rq in self.model_result_qs:
                 while True:
-                    try:  # 完全遍历每个模型返回队列:(worker_id,task_id,node_id,status,res)
+                    try:  # 完全遍历每个模型返回队列
                         task_result = rq.get_nowait()
                     except queue.Empty:
                         break
-                    has_data = True  # 只要取出一条消息，标记有数据
+                    has_data = True  # 只要取出一条消息，就标记为有数据
                     with self.route_lock:  # 路由转发
                         reply_q = self.route.get(task_result.worker_id)
                     if reply_q is None:
@@ -57,7 +57,7 @@ class GlobalResultDispatcher:
 
             # has_data 代表本轮循环有没有消费到任何消息
             if not has_data:
-                time.sleep(0.0005)
+                time.sleep(0.001)
 
 
 # 全局单例，main.py全局初始化
