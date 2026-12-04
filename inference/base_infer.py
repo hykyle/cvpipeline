@@ -29,6 +29,27 @@ class DetectPayload:
 
 
 @dataclass(slots=True)
+class SegmentMask:
+    """分割单目标 mask 信息"""
+
+    xyxy: list[int]
+    conf: float
+    cls_id: int
+    cls_name: str
+    mask: np.ndarray  # 二值掩码，H,W bool / uint8
+    polygon: list[list[int]]  # 轮廓多边形：[[x1,y1], [x2,y2]]
+
+
+@dataclass(slots=True)
+class SegmentPayload:
+    """YOLO 分割结果包，替代 DetectPayload"""
+
+    orig_shape: tuple[int, int]
+    masks: list[SegmentMask]
+    speed: dict[str, float]
+
+
+@dataclass(slots=True)
 class InferTask:
     """模型服务的推理任务的通用请求"""
 

@@ -1,5 +1,6 @@
 import logging
 import argparse
+import time
 import logger.log as log
 from config import AppConfig
 import multiprocessing as mp
@@ -13,6 +14,9 @@ def main(yaml_path: str):
 
     # 初始化所有模型推理池（模型子进程，主进程创建 result_q 并注册进 dispatcher）
     model_pools = init_model_pools(cfg.models)
+
+    # 等待推理进程加载完毕
+    time.sleep(5)
 
     # 逐个启动相机流进程
     worker_processes = init_stream_workers(cfg.cameras, model_pools)

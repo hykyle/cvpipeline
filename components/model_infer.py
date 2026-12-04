@@ -5,17 +5,17 @@ from registry.registry import reg_op
 from config import PipeStep
 from typing import Any, cast
 import numpy as np
-from inference.base_infer import InferResult, DetectPayload
+from inference.base_infer import InferResult
 
 
-@reg_op("object_detect")
-def op_object_detect(
+@reg_op("model_infer")
+def op_model_infer(
     ctx: FrameContext,
     in_data: np.ndarray | list[np.ndarray],  # 图像或图像列表
     step: PipeStep,
-) -> DetectPayload | list[DetectPayload | None] | None:
+) -> Any | list[Any | None] | None:
     """
-    提交推理任务，等待获取推理结果
+    通用的提交推理任务组件，等待获取推理结果
     pipeline上作为第一个节点或跟在图像预处理、图像裁剪节点之后
     """
     if in_data is None:
@@ -41,7 +41,7 @@ def op_object_detect(
 
     # 等待全部结果回来
     timeout = float(step.params.get("timeout", 1.0))
-    result_buf: list[DetectPayload | None] = [None] * len(in_data)
+    result_buf: list[Any | None] = [None] * len(in_data)
     for _ in range(len(task_map)):
         try:  # 超时等待推理返回队列的结果
             infer_result = ctx.reply_q.get(timeout=timeout)

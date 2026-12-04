@@ -14,8 +14,7 @@ def op_crop_bbox(
     step: PipeStep,
 ) -> list[np.ndarray] | None:
     """
-    目标检测之后的对象裁剪
-    pipeline上跟在目标检测节点之后
+    目标检测之后的对象裁剪， pipeline上跟在目标检测节点之后
     """
     if in_data is None:
         log.warning("input is None", work_id=ctx.work_id, node_id=step.op)

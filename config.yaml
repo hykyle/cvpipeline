@@ -10,9 +10,18 @@ runtime:
 # key：模型名称，供pipeline节点引用；一个模型可配置多个推理副本实现横向扩展
 # replicas：推理副本列表，每个副本独立一个批推理线程，最好分配不同GPU
 models:
-  person:
+  person_detect:
     model_type: yolo_detect
     weights: weights/yolov8n.pt
+    conf: 0.25
+    iou: 0.45
+    imgsz: 640
+    replicas:
+    - { device: "cuda:0", batch_size: 16, batch_wait_ms: 15 }
+    - { device: "cuda:1", batch_size: 16, batch_wait_ms: 15 }
+  person_segment:
+    model_type: yolo_segment
+    weights: weights/yolov8n-seg.pt
     conf: 0.25
     iou: 0.45
     imgsz: 640
@@ -24,18 +33,23 @@ models:
 # 预定义可复用的串行处理流水线模板, pipeline_ref 引用
 # 链路如：preprocess -> person_infer -> bbox_crop -> helmet_infer -> analyze -> save_snapshot -> push_alarm
 pipelines:
-  # 人物入侵流水线
-  intrusion_pipeline:
-  - op: object_detect
-    model: person
-    params: {}
+  # detect -> analyzer
+  detect_pipeline:
+  - op: model_infer
+    model: person_detect
+  - op: ana_det_intrusion
+    params:
+      min_conf: 0.35
+  # detect -> crop -> segment -> analyzer
+  det_seg_pipeline:
+  - op: model_infer
+    model: person_detect
   - op: crop_bbox
     params:
       expand: 1.15
-  - op: object_detect
-    model: person
-    params: {}
-  - op: analyzer_intrusion
+  - op: model_infer
+    model: person_segment
+  - op: ana_seg_intrusion
     params:
       min_conf: 0.35
 
@@ -48,4 +62,5 @@ cameras:
   source: data/person.mp4
   sample_fps: 5
   roi: [ 0.0, 0.0, 1.0, 1.0 ]
-  pipeline_ref: intrusion_pipeline
+  # pipeline_ref: detect_pipeline
+  pipeline_ref: det_seg_pipeline

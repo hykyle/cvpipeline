@@ -1,17 +1,14 @@
 # components/intrusion_check.py
 from __future__ import annotations
-from typing import Any, cast
 from registry.registry import reg_op
 from pipeline.schedule import FrameContext
 from config import PipeStep
-from inference.base_infer import DetectPayload, DetectBox
+from inference.base_infer import DetectPayload
 import logger.log as log
-from components.keys import BBOX_CROP_REGIONS
-import components.utils as utils
 
 
-@reg_op("analyzer_intrusion")
-def op_analyzer_intrusion(
+@reg_op("ana_det_intrusion")
+def op_ana_det_intrusion(
     ctx: FrameContext,
     in_data: DetectPayload | list[DetectPayload | None],
     step: PipeStep,
@@ -29,17 +26,12 @@ def op_analyzer_intrusion(
         in_data = [in_data]
 
     alert_boxes = []
-    crop_boxes = cast(list[DetectBox], ctx.cache.get(BBOX_CROP_REGIONS))
-    for idx, item in enumerate(in_data):
+    for _, item in enumerate(in_data):
         if item is None:
             continue
 
         for box in item.detections:
-            log.info(
-                crop_boxes[idx].xyxy,
-                box.xyxy,
-                utils.orig_xyxy(crop_boxes[idx].xyxy, box.xyxy),
-            )
+            log.info(box)
             alert_boxes.append(box.xyxy)
 
     return alert_boxes

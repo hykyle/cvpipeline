@@ -1,6 +1,7 @@
 from config import ModelConfig, ModelType
 from inference.base_infer import BaseInferPool
-from inference.yolo_detect_pool import YoloDetectPoolProcess
+from inference.yolo_detect_pool import YoloDetectProcess
+from inference.yolo_segment_pool import YoloSegmentProcess
 
 
 def init_model_pools(
@@ -10,7 +11,8 @@ def init_model_pools(
 
     # 类型 -> 推理池类映射表，新增模型只需要在这里加一行
     model_type_map = {
-        ModelType.yolo_detect: YoloDetectPoolProcess,  # yolo目标检查模型
+        ModelType.yolo_detect: YoloDetectProcess,  # yolo目标检查模型
+        ModelType.yolo_segment: YoloSegmentProcess,  # yolo目标检查模型
     }
 
     # 可被mp.Queue进行pickle序列化的模型池
