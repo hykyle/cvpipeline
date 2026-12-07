@@ -31,7 +31,7 @@ def op_ana_det_intrusion(
             continue
 
         for box in item.detections:
-            log.info(box)
+            log.debug(box)
             alert_boxes.append(box.xyxy)
 
     return alert_boxes

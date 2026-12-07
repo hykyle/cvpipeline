@@ -71,7 +71,7 @@ def stream_worker(
             ret, frame = cap.read()
             if not ret or frame is None:
                 # 解码失败/断流，短暂休眠防止死循环CPU跑满
-                log.warning("cap.read ret=%s, frame is None", ret)
+                log.warning("cap.read ret=%s, frame is None", ret, url=cfg.source)
                 time.sleep(1)
                 continue
 

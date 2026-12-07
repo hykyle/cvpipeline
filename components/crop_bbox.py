@@ -4,7 +4,7 @@ from pipeline.schedule import FrameContext
 from registry.registry import reg_op
 from config import PipeStep
 from inference.base_infer import DetectPayload, DetectBox
-from components.keys import BBOX_CROP_REGIONS
+from components.keys import CROP_BBOX_REGIONS
 
 
 @reg_op("crop_bbox")
@@ -60,7 +60,7 @@ def op_crop_bbox(
             # 记录crop之后的图像
             crop_img = frame[ny1:ny2, nx1:nx2]
             out.append(crop_img)
-    # 记录crop信息到ctx缓存，目标检测的crop插件统一使用bbox_crop_info为内部信息的key
-    ctx.cache[BBOX_CROP_REGIONS] = crop_regions
-    log.info(f"crop {len(out)} image")
+    # 记录crop信息到ctx缓存，目标检测的crop插件统一使用key
+    ctx.cache[CROP_BBOX_REGIONS] = crop_regions
+    log.debug(f"crop {len(out)} image")
     return out

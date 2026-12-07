@@ -36,7 +36,7 @@ if __name__ == "__main__":
     log.setup_logging(
         log_dir="logs",
         log_file="app.log",
-        level=logging.INFO,
+        level=logging.DEBUG,
         max_bytes=100 * 1024 * 1024,
         backup_count=10,
         console=True,  # 是否终端打印

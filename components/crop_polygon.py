@@ -4,7 +4,7 @@ from pipeline.schedule import FrameContext
 from registry.registry import reg_op
 from config import PipeStep
 from inference.base_infer import DetectPayload, DetectBox
-from components.keys import BBOX_CROP_REGIONS
+from components.keys import CROP_SEG_REGIONS
 
 
 @reg_op("crop_polygon")

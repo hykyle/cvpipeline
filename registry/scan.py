@@ -38,7 +38,6 @@ class ModuleScanner:
             if mod_short.startswith(skip_prefix):
                 continue
             importlib.import_module(module_name)
-            print(f"[SCAN] loaded module: {module_name}")
 
 
 # 全局单例扫描器

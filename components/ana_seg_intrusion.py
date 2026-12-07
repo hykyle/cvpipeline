@@ -32,7 +32,7 @@ def op_ana_seg_intrusion(
             continue
 
         for mask in item.masks:
-            log.info(mask.polygon)
+            log.debug(mask.polygon)
             alert_boxes.append(mask.polygon)
 
     return alert_boxes

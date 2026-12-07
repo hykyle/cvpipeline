@@ -58,9 +58,13 @@ pipelines:
 # pipeline_ref：引用上方流水线模板
 # 差异化：rtsp地址、ROI区域、独立告警地址、采样帧率
 cameras:
+- camera_id: gate-01
+  source: data/person.mp4
+  sample_fps: 5
+  roi: [ 0.0, 0.0, 1.0, 1.0 ]
+  pipeline_ref: detect_pipeline
 - camera_id: gate-02
   source: data/person.mp4
   sample_fps: 5
   roi: [ 0.0, 0.0, 1.0, 1.0 ]
-  # pipeline_ref: detect_pipeline
   pipeline_ref: det_seg_pipeline

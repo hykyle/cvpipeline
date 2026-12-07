@@ -33,39 +33,35 @@ def op_model_infer(
     for idx, img in enumerate(in_data):
         task_id = ctx.submit_task(str(step.model), img)
         if task_id is None:
-            log.warning(
-                "submit task fault!", work_id=ctx.work_id, node_id=step.op, idx=idx
-            )
+            log.warning("submit fault", work_id=ctx.work_id, node_id=step.op, idx=idx)
             continue
         task_map[task_id] = idx
 
     # 等待全部结果回来
     timeout = float(step.params.get("timeout", 1.0))
     result_buf: list[Any | None] = [None] * len(in_data)
-    for _ in range(len(task_map)):
+    while len(task_map) > 0:
         try:  # 超时等待推理返回队列的结果
             infer_result = ctx.reply_q.get(timeout=timeout)
             result = cast(InferResult, infer_result)
         except queue.Empty:
-            log.warning("get infer result timeout", ctx.work_id, step.op, timeout)
-            return None
+            log.warning("infer timeout", ctx.work_id, step.op, timeout)
+            break
 
-        # 检查是否为当前流水线任务
+        # 非当前流水线的历史超时响应直接丢弃
         if result.task_id not in task_map:
-            log.warning(
-                "unknown task_id returned", work_id=ctx.work_id, task_id=result.task_id
-            )
+            log.warning("unknown task_id", work_id=ctx.work_id, task_id=result.task_id)
             continue
 
-        idx = task_map.pop(result.task_id)
+        cursor = task_map.pop(result.task_id)
         if not result.ok:
             log.warning(
-                "infer task fault!",
+                "infer fault!",
                 worker_id=result.worker_id,
                 task_id=result.task_id,
             )
         else:
-            result_buf[idx] = result.data
+            result_buf[cursor] = result.data
 
     # 单张图像返回单个DetectPayload
     if is_single:
