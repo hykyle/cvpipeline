@@ -17,7 +17,7 @@
 ┌─────────────────────┐                  ┌────────────────────┐
 │  M Pipe Worker 进程 │ <-- 推理调度 -->  │  N 推理进程（GPU）  │
 └───────────┬─────────┘                  └────────────────────┘
-            │                            
+            │                        
             ▼
 ┌─────────────────────┐
 │   Pipeline 流程任务  │
@@ -27,7 +27,8 @@
 ## 框架数据流
 
 ### 推理的请求流程
-``` mermaid
+
+```mermaid
 graph TD;
     SWA[StreamWorker A] --> FCA[FrameContext A<br/>单帧上下文];
     SWB[StreamWorker B] --> FCB[FrameContext B<br/>单帧上下文];
@@ -41,7 +42,7 @@ graph TD;
 
 ### 推理的返回流程
 
-``` mermaid
+```mermaid
 graph TD;
     M1[ModelPool-1] --> R1[ResultQ-1<br/>模型1输出队列];
     M2[ModelPool-2] --> R2[ResultQ-2<br/>模型2输出队列];
@@ -62,13 +63,11 @@ graph TD;
 
    - 多路源（RTSP、本地视频）拉取、解码，输出 BGR 帧；
    - 隔离：一路流一个解析进程，单流异常不会拖垮其他流。
-
 2. **M Pipeline Worker 进程（M 个）**
 
    - 承接对应流的帧，构造推理请求；
    - 下发到推理进程，同步等待推理结果；
    - 业务逻辑、结果输出、回调、消息推送都放在这里。
-
 3. **N 推理进程（常驻 GPU，N 个）**
 
    - 模型加载（YOLO 分割/检测）、TensorRT / ONNX Runtime / PyTorch 推理；
@@ -76,15 +75,15 @@ graph TD;
    - 集中管理 GPU 资源，避免多进程争抢 CUDA 上下文；
    - 模型存在多个副本线程，轮询分发、批量处理。
 
-
 ### 业务开发
 
    简单逻辑，一般只需要编排components目录下的组件和config.yaml配置文件；
 
    如果需要添加新的业务逻辑，则需要在components目录下创建新的组件，再在配置文件中编排使用。
 
-
 ### 服务配置
+
+[config.yaml](./config.yaml)
 
 ```yaml
 
@@ -158,5 +157,4 @@ cameras:
   sample_fps: 5
   roi: [ 0.0, 0.0, 1.0, 1.0 ]
   pipeline_ref: det_seg_pipeline
-
 ```

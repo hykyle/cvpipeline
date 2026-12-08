@@ -27,8 +27,10 @@ class YoloSegmentReplica:
 
         # 加载YOLO模型，兼容cuda不可用降级到cpu
         self.model = YOLO(model_cfg.weights).to(self.device)
-        self.task_q = queue.Queue(maxsize=64)  # 模型副本线程的任务输入队列
-        self.result_q = queue.Queue(maxsize=256)  # 模型副本线程的结果输出队列
+        # 模型副本线程的任务输入队列
+        self.task_q = queue.Queue(maxsize=self.batch_size * 4)
+        # 模型副本线程的结果输出队列，一次检测最多返回的目标数量检查
+        self.result_q = queue.Queue(maxsize=self.batch_size * 300)
 
         self._warmup()  # 模型预热
 
@@ -230,7 +232,7 @@ class YoloSegmentProcess(binfer.BaseInferPool):
         self.model_cfg = model_cfg
         total_bs = sum(r.batch_size for r in model_cfg.replicas)
         self.task_q: mp.Queue = mp.Queue(maxsize=total_bs * 4)
-        self.result_q: mp.Queue = mp.Queue(maxsize=total_bs * 8)
+        self.result_q: mp.Queue = mp.Queue(maxsize=total_bs * 300)
 
         dispatcher.register_model_result_q(self.result_q)
 

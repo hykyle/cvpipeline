@@ -16,7 +16,9 @@ class FrameContext:
     __slots__ = (
         "camera_cfg",
         "work_id",
+        "orig_frame",
         "frame",
+        "roi_box",
         "ts",
         "cache",
         "reply_q",
@@ -26,17 +28,32 @@ class FrameContext:
     def __init__(
         self,
         camera_cfg: CameraConfig,
-        frame: np.ndarray,
+        orig_frame: np.ndarray,
         reply_q: mp.Queue,
         model_pools: dict[str, BaseInferPool],
     ):
+        h, w = orig_frame.shape[:2]
         self.camera_cfg = camera_cfg
         self.work_id = camera_cfg.camera_id
-        self.frame = frame
+        self.orig_frame = orig_frame  # 视频帧原图
+        self.frame = orig_frame  # 用于推理的图像
+        self.roi_box = (0, 0, w, h)  # 推理图像在原图的ROI区域
         self.ts = time.time()
         self.cache: dict[str, Any] = {}
         self.reply_q: mp.Queue = reply_q
         self.model_pools: dict[str, BaseInferPool] = model_pools
+
+        # 归一化坐标转像素坐标，钳位防止越界
+        if self.camera_cfg.roi:
+            roi = self.camera_cfg.roi
+            x1 = int(np.clip(roi[0] * w, 0, w))
+            y1 = int(np.clip(roi[1] * h, 0, h))
+            x2 = int(np.clip(roi[2] * w, 0, w))
+            y2 = int(np.clip(roi[3] * h, 0, h))
+            if x2 > x1 and y2 > y1:
+                # roi满足x2>x1、y2>y1才作为有效的推理图像
+                self.frame = orig_frame[y1:y2, x1:x2]
+                self.roi_box = (x1, y1, x2, y2)
 
     def submit_task(self, model: str, img: np.ndarray) -> str | None:
         """提交任务到指定模型的推理线程池队列"""
@@ -62,21 +79,18 @@ class PipeScheduler:
         self.reply_q = reply_q
         self.model_pools = model_pools
 
-    def run(
-        self,
-        frame: np.ndarray,
-    ) -> dict[str, Any]:
-        """注意传入的frame若外出是复用buffer,则需要copy后传入"""
-        # 构造上下文
+    def run(self, frame: np.ndarray) -> dict[str, Any]:
+        """注意若外部传入的frame是复用buffer,则需要copy后传入"""
+        # 构造当前帧上下文
         ctx = FrameContext(
             camera_cfg=self.camera_cfg,
-            frame=frame,
+            orig_frame=frame,
             reply_q=self.reply_q,
             model_pools=self.model_pools,
         )
 
         # 遍历pipeline的每个步骤执行
-        prev_out: Any = frame
+        prev_out: Any = ctx.frame
         for step_cfg in self.pipe_steps:
             # 获取显式参数或上节点输出为入参
             if step_cfg.input_key is not None:

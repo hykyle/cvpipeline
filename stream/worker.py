@@ -1,8 +1,8 @@
 import os
 import time
 import cv2
+import numpy as np
 from registry.scan import scanner
-from typing import Any
 import multiprocessing as mp
 from multiprocessing.context import SpawnProcess
 from pipeline.schedule import PipeScheduler
@@ -22,7 +22,7 @@ def init_stream_workers(
     worker_processes: list[SpawnProcess] = []
     for cam_cfg in cameras:
         # 创建跨进程返回队列: dispatcher --> stream
-        reply_q = mp.Queue(maxsize=8)
+        reply_q = mp.Queue(maxsize=300 * 2)
 
         # 注册到全局分发器路由表
         dispatcher.register_worker(cam_cfg.camera_id, reply_q)
@@ -61,7 +61,7 @@ def stream_worker(
         "camera started", camera_id=cfg.camera_id, pid=os.getpid(), rtsp=cfg.source
     )
 
-    # 解析视频流
+    # 解析视频流，无GPU、暂时软解
     last_ts = 0.0
     last_pts = 0.0
     sample_interval: float = 1.0 / cfg.sample_fps
@@ -71,7 +71,7 @@ def stream_worker(
             ret, frame = cap.read()
             if not ret or frame is None:
                 # 解码失败/断流，短暂休眠防止死循环CPU跑满
-                log.warning("cap.read ret=%s, frame is None", ret, url=cfg.source)
+                log.warning("cap.read False", url=cfg.source, work_id=cfg.camera_id)
                 time.sleep(1)
                 continue
 

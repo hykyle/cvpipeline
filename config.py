@@ -12,9 +12,16 @@ class ModelType(str, Enum):
     yolo_segment = "yolo_segment"
 
 
+class DecodePolicy(str, Enum):
+    """视频解码策略,如硬解失败自动降级软解"""
+
+    software = "software"  # 强制软件解码
+    hardware = "hardware"  # 强制硬件解码
+
+
 class RuntimeConfig(BaseModel):
     log_level: str = "INFO"  # 日志级别：DEBUG / INFO / WARN / ERROR
-    info_queue_size: int = 256  # 全局推理进程池请求队列最大长度
+    decode_policy: str = DecodePolicy.hardware  # 设置视频流的软解/硬解的策略
 
 
 class ModelReplica(BaseModel):
@@ -44,12 +51,8 @@ class CameraConfig(BaseModel):
     camera_id: str  # 摄像头唯一标识
     source: str  # 视频流地址，rtsp/rtmp等
     sample_fps: float  # 采样帧率，控制读取帧间隔
-    # 归一化ROI[x1,y1,x2,y2]，值域0~1；适配任意分辨率
-    roi: list[float] = Field(default_factory=lambda: [0.0, 0.0, 1.0, 1.0])
-    # 引用预定义流水线名称
-    pipeline_ref: str
-    # 该相机独立告警推送地址，优先级高于流水线默认地址
-    alarm_url: str | None = None
+    roi: list[float] | None = None  # 归一化ROI[x1,y1,x2,y2]，值域0~1
+    pipeline_ref: str  # 引用预定义流水线名称
     # 运行时：根据pipeline_ref回填流水线节点列表
     pipeline: list[PipeStep] = Field(default_factory=list)
 
