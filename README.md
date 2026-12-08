@@ -31,10 +31,10 @@
 graph TD;
     SWA[StreamWorker A] --> FCA[FrameContext A<br/>单帧上下文];
     SWB[StreamWorker B] --> FCB[FrameContext B<br/>单帧上下文];
-    FCA --> ST[ModelPools<br/>按work_id路由];
+    FCA --> ST[ModelPools<br/>按model路由];
     FCB --> ST
-    ST --> T1[TaskQ-1<br/>模型1任务队列];
-    ST --> T2[TaskQ-2<br/>模型2任务队列];
+    ST --> T1[TaskQ-1<br/>模型1输入队列];
+    ST --> T2[TaskQ-2<br/>模型2输入队列];
     T1 --> MP1[ModelPool-1<br/>模型1副本];
     T2 --> MP2[ModelPool-2<br/>模型2副本];
 ```
@@ -43,8 +43,8 @@ graph TD;
 
 ``` mermaid
 graph TD;
-    M1[ModelPool-1] --> R1[ResultQ-1];
-    M2[ModelPool-2] --> R2[ResultQ-2];
+    M1[ModelPool-1] --> R1[ResultQ-1<br/>模型1输出队列];
+    M2[ModelPool-2] --> R2[ResultQ-2<br/>模型2输出队列];
 
     R1 --> D[GlobalResultDispatcher<br/>按 work_id 路由];
     R2 --> D;
@@ -146,7 +146,7 @@ pipelines:
 # ==============================
 # 相机实例列表
 # pipeline_ref：引用上方流水线模板
-# 差异化：rtsp地址、ROI区域、独立告警地址、采样帧率
+# 差异化：rtsp地址、ROI区域、采样帧率
 cameras:
 - camera_id: gate-01
   source: data/person.mp4
