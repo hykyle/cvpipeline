@@ -16,7 +16,7 @@ def op_model_infer(
 ) -> Any | list[Any | None] | None:
     """
     通用的提交推理任务组件，等待获取推理结果
-    pipeline上作为第一个节点或跟在图像预处理、图像裁剪节点之后
+    配置编排：pipeline上作为第一个节点或跟在图像预处理、图像裁剪节点之后
     """
     if in_data is None:
         log.warning("input is None", work_id=ctx.work_id, node_id=step.op)

@@ -154,10 +154,24 @@ def _install_queue_handler(log_queue, level: int) -> None:
         logging.getLogger(name).setLevel(level)
 
 
+def _log_level(level_name: str) -> int:
+    level_map = {
+        "NOTSET": logging.NOTSET,
+        "DEBUG": logging.DEBUG,
+        "INFO": logging.INFO,
+        "WARNING": logging.WARNING,
+        "WARN": logging.WARNING,
+        "ERROR": logging.ERROR,
+        "CRITICAL": logging.CRITICAL,
+        "FATAL": logging.CRITICAL,
+    }
+    return level_map.get(level_name.upper(), logging.INFO)
+
+
 def setup_logging(
     log_dir: str = _DEFAULT_LOG_DIR,
     log_file: str = _DEFAULT_LOG_FILE,
-    level: int = logging.INFO,
+    log_level: str = "INFO",
     max_bytes: int = _DEFAULT_MAX_BYTES,
     backup_count: int = _DEFAULT_BACKUP_COUNT,
     console: bool = False,
@@ -178,11 +192,7 @@ def setup_logging(
         if backup_count < 0:
             raise ValueError("backup_count must be >= 0")
 
-        ctx = mp.get_context("spawn")
-        log_queue = ctx.Queue(maxsize=_DEFAULT_QUEUE_SIZE)
-
-        # Resolve relative paths in the parent so all workers share the same
-        # destination even if a worker changes its working directory.
+        level = _log_level(log_level)
         resolved_dir = str(Path(log_dir).resolve())
         config = (
             resolved_dir,
@@ -192,6 +202,9 @@ def setup_logging(
             backup_count,
             console,
         )
+
+        ctx = mp.get_context("spawn")
+        log_queue = ctx.Queue(maxsize=_DEFAULT_QUEUE_SIZE)
         listener = ctx.Process(
             target=_listener_main,
             args=(log_queue, *config),
@@ -393,7 +406,7 @@ def worker(pid: int):
 if __name__ == "__main__":
     mp.freeze_support()
 
-    setup_logging(console=True, level=logging.DEBUG)
+    setup_logging(console=True, log_level="DEBUG")
 
     procs = [wrap_spawn_process(worker, i) for i in range(4)]
     try:

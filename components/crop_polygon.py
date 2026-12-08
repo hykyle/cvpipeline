@@ -14,6 +14,8 @@ def op_crop_polygon(
     step: PipeStep,
 ) -> list[np.ndarray] | None:
     """
-    图像分割之后的对象裁剪, pipeline上跟在目标检测节点之后
+    图像分割之后的对象裁剪,
+    配置编排：pipeline上跟在目标检测节点之后
     """
+    # TODO
     return None

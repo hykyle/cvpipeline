@@ -1,4 +1,3 @@
-# components/intrusion_check.py
 from __future__ import annotations
 from typing import Any, cast
 from registry.registry import reg_op
@@ -16,7 +15,7 @@ def op_ana_seg_intrusion(
 ) -> list[list[int]] | None:
     """
     入侵检测
-    pipeline上跟在目标检测节点之后
+    配置编排：pipeline上跟在图像分割节点之后
     """
     if in_data is None:
         log.warning("input is None", work_id=ctx.work_id, node_id=step.op)

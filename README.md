@@ -17,7 +17,7 @@
 ┌─────────────────────┐                  ┌────────────────────┐
 │  M Pipe Worker 进程 │ <-- 推理调度 -->  │  N 推理进程（GPU）  │
 └───────────┬─────────┘                  └────────────────────┘
-            │                        
+            │                      
             ▼
 ┌─────────────────────┐
 │   Pipeline 流程任务  │
@@ -85,14 +85,13 @@ graph TD;
 
 [config.yaml](./config.yaml)
 
-```yaml
-
+```YAML
 # 整体架构：配置化串行Pipeline, N路Stream进程 + M路常驻GPU推理进程，N:M模式
 # ==============================
 # 应用主配置文件
 runtime:
   log_level: INFO # 日志级别：DEBUG / INFO / WARN / ERROR
-  infer_queue_size: 2 # 每个流的进程队列长度
+  decode_policy: software # 视频解码方式：software / hardware
 
 # ==============================
 # 模型定义区
@@ -145,16 +144,15 @@ pipelines:
 # ==============================
 # 相机实例列表
 # pipeline_ref：引用上方流水线模板
-# 差异化：rtsp地址、ROI区域、采样帧率
+# 差异化：rtsp地址、ROI区域、独立告警地址、采样帧率
 cameras:
 - camera_id: gate-01
   source: data/person.mp4
   sample_fps: 5
-  roi: [ 0.0, 0.0, 1.0, 1.0 ]
   pipeline_ref: detect_pipeline
 - camera_id: gate-02
   source: data/person.mp4
   sample_fps: 5
-  roi: [ 0.0, 0.0, 1.0, 1.0 ]
+  roi: [ 0.0, 0.0, 0.9, 0.9 ]
   pipeline_ref: det_seg_pipeline
 ```

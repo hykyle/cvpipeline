@@ -2,7 +2,7 @@
 # ==============================
 # 应用主配置文件
 runtime:
-  log_level: INFO # 日志级别：DEBUG / INFO / WARN / ERROR
+  log_level: DEBUG # 日志级别：DEBUG / INFO / WARN / ERROR
   decode_policy: software # 视频解码方式：software / hardware
 
 # ==============================

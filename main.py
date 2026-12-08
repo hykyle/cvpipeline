@@ -10,6 +10,15 @@ from stream.worker import init_stream_workers
 
 def main(yaml_path: str):
     cfg = AppConfig.load_yaml(yaml_path)
+    log.setup_logging(
+        log_dir="logs",
+        log_file="app.log",
+        log_level=cfg.runtime.log_level,
+        max_bytes=100 * 1024 * 1024,
+        backup_count=10,
+        console=True,  # 是否终端打印
+    )
+
     log.info(cfg.model_dump_json())
 
     # 初始化所有模型推理池（模型子进程，主进程创建 result_q 并注册进 dispatcher）
@@ -32,14 +41,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("-c", "--config", default="config.yaml")
     args = parser.parse_args()
-
-    log.setup_logging(
-        log_dir="logs",
-        log_file="app.log",
-        level=logging.DEBUG,
-        max_bytes=100 * 1024 * 1024,
-        backup_count=10,
-        console=True,  # 是否终端打印
-    )
-
     main(args.config)
