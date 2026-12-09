@@ -95,9 +95,9 @@ class PipeScheduler:
         # 遍历pipeline的每个步骤执行
         total_dur = 0
         step_records = []
+        pre_ts = time.time()
         prev_out: Any = ctx.frame
         for step_cfg in self.pipe_steps:
-            ts = time.time()
             # 获取显式参数或上节点输出为入参
             if step_cfg.input_key is not None:
                 if step_cfg.input_key not in ctx.cache:
@@ -122,16 +122,18 @@ class PipeScheduler:
                 ctx.cache[step_cfg.output_key] = prev_out
 
             # 记录执行时间
-            dur = time.time() - ts
+            end_ts = time.time()
+            dur = end_ts - pre_ts
             total_dur += dur
             record = (step_cfg.op, step_cfg.model, round(dur, 6))
             step_records.append(record)
+            pre_ts = end_ts
 
         log.debug(
             "pipeline_summary",
             work_id=self.camera_cfg.camera_id,
             steps=step_records,
-            total_dur=total_dur,
+            total_dur=round(total_dur, 6),
         )
 
         return ctx.cache
