@@ -1,4 +1,5 @@
 import atexit
+import cv2
 import subprocess
 import numpy as np
 from .base_sink import BaseSink
@@ -92,6 +93,32 @@ class FFmpegSink(BaseSink):
         if self._proc is None or self._proc.stdin is None or not self.alive():
             log.error("write ffmpeg stdin False", url=self.dst_url)
             return False
+        h, w = frame.shape[:2]
+        if w == self.width and h == self.height:
+            pass  # 原图尺寸完全一致，直接发送
+
+        elif w * self.height == h * self.width:
+            # 宽高比一致，等比例缩放
+            frame = cv2.resize(
+                frame, (self.width, self.height), interpolation=cv2.INTER_LINEAR
+            )
+
+        else:  # 需要 letterbox 补边
+            scale = min(self.width / w, self.height / h)
+            new_w = int(round(w * scale))
+            new_h = int(round(h * scale))
+
+            frame = cv2.resize(frame, (new_w, new_h), interpolation=cv2.INTER_LINEAR)
+
+            pad_left = (self.width - new_w) // 2
+            pad_top = (self.height - new_h) // 2
+
+            # 复用预分配背景，发布的图像尺寸要一致
+            self.stream_bg[pad_top : pad_top + new_h, pad_left : pad_left + new_w] = (
+                frame
+            )
+            frame = self.stream_bg
+
         try:
             self._proc.stdin.write(frame.tobytes())
             return True

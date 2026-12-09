@@ -16,6 +16,7 @@ class BaseSink(ABC):
         self.height = height
         self.fps = fps
         self._opened: bool = False
+        self.stream_bg = np.zeros((height, width, 3), dtype=np.uint8)
 
     @property
     def is_opened(self) -> bool:

@@ -23,7 +23,6 @@ class FrameContext:
         reply_q: mp.Queue,
         model_pools: dict[str, BaseInferPool],
         stream: BaseSink | None = None,
-        stream_bg: np.ndarray | None = None,
     ):
         h, w = orig_frame.shape[:2]
         self.camera_cfg = camera_cfg
@@ -36,7 +35,6 @@ class FrameContext:
         self.reply_q: mp.Queue = reply_q
         self.model_pools: dict[str, BaseInferPool] = model_pools
         self.stream = stream
-        self.stream_bg = stream_bg
 
         # 归一化坐标转像素坐标，钳位防止越界
         if self.camera_cfg.roi:
@@ -56,36 +54,9 @@ class FrameContext:
         return pool.submit_task(self.work_id, img)
 
     def publish_frame(self, img: np.ndarray) -> bool | None:
-        """发布图像到推流服务； 匹配推流尺寸letterbox缩放; img尺寸要一致"""
-        if self.stream is None or self.stream_bg is None:
+        """发布图像到推流服务, img尺寸要一致"""
+        if self.stream is None:
             return False
-
-        out_w, out_h = self.stream.get_size()
-        h, w = img.shape[:2]
-
-        # 原图尺寸完全一致，直接发送
-        if w == out_w and h == out_h:
-            return self.stream.write(img)
-
-        # 宽高比一致：等比例缩放后刚好填满目标，不需要补边
-        if w * out_h == h * out_w:
-            img = cv2.resize(img, (out_w, out_h), interpolation=cv2.INTER_LINEAR)
-            return self.stream.write(img)
-
-        # 需要 letterbox 补边
-        scale = min(out_w / w, out_h / h)
-        new_w = int(round(w * scale))
-        new_h = int(round(h * scale))
-
-        img = cv2.resize(img, (new_w, new_h), interpolation=cv2.INTER_LINEAR)
-
-        out_w, out_h = self.stream.get_size()
-        pad_left = (out_w - new_w) // 2
-        pad_top = (out_h - new_h) // 2
-
-        # 复用预分配背景，发布的图像尺寸要一致，摄像头帧图像
-        self.stream_bg[pad_top : pad_top + new_h, pad_left : pad_left + new_w] = img
-        img = self.stream_bg
 
         return self.stream.write(img)
 
@@ -109,9 +80,6 @@ class PipeScheduler:
         self.reply_q = reply_q
         self.model_pools = model_pools
         self.stream = stream
-        if stream is not None:
-            self.out_w, self.out_h = stream.get_size()
-            self.stream_bg = np.zeros((self.out_h, self.out_w, 3), dtype=np.uint8)
 
     def run(self, frame: np.ndarray) -> dict[str, Any]:
         """注意若外部传入的frame是复用buffer,则需要copy后传入"""
@@ -122,7 +90,6 @@ class PipeScheduler:
             reply_q=self.reply_q,
             model_pools=self.model_pools,
             stream=self.stream,
-            stream_bg=self.stream_bg,
         )
 
         # 遍历pipeline的每个步骤执行
