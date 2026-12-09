@@ -24,6 +24,18 @@ class RuntimeConfig(BaseModel):
     decode_policy: str = DecodePolicy.hardware  # 设置视频流的软解/硬解的策略
 
 
+class StreamConfig(BaseModel):
+    """推流输出配置，用于构造 FFmpegSink"""
+
+    url: str | None = None  # 推流目标地址，如 rtmp://srs:1935/live/livestream
+    width: int  # 输出帧宽
+    height: int  # 输出帧高
+    fps: float  # 输出帧率
+    bitrate: str = "2M"  # 输出视频码率，支持 500k / 1M / 2M 等格式
+    # 关键帧间隔：每隔多少帧放一个完整关键帧；默认fps*2; 关键帧越多，播放器起播越快，流量略高
+    gop: int | None = None
+
+
 class ModelReplica(BaseModel):
     device: str  # GPU设备标识，例如 cuda:0
     batch_size: int  # 该副本攒批上限
@@ -61,6 +73,7 @@ class AppConfig(BaseModel):
     """应用总根配置"""
 
     runtime: RuntimeConfig  # 全局运行时配置
+    stream: StreamConfig  # 推流服务配置
     models: dict[str, ModelConfig]  # 模型定义字典，key为模型名，供流水线节点引用
     pipelines: dict[str, list[PipeStep]]  # 预定义流水线模板字典，key为流水线名称
     cameras: list[CameraConfig]  # 摄像头实例列表

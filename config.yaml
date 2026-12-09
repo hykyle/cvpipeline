@@ -6,6 +6,15 @@ runtime:
   decode_policy: software # 视频解码方式：software / hardware
 
 # ==============================
+# 推流服务配置
+stream:
+  url: rtmp://127.0.0.1/live # 推流服务srs地址
+  width: 1280
+  height: 720
+  fps: 25
+  bitrate: "2M"
+
+# ==============================
 # 模型定义区
 # key：模型名称，供pipeline节点引用；一个模型可配置多个推理副本实现横向扩展
 # replicas：推理副本列表，每个副本独立一个批推理线程，最好分配不同GPU
@@ -60,10 +69,10 @@ pipelines:
 cameras:
 - camera_id: gate-01
   source: data/person.mp4
-  sample_fps: 5
+  sample_fps: 25
   pipeline_ref: detect_pipeline
 - camera_id: gate-02
   source: data/person.mp4
-  sample_fps: 5
+  sample_fps: 25
   roi: [ 0.0, 0.0, 0.9, 0.9 ]
   pipeline_ref: det_seg_pipeline

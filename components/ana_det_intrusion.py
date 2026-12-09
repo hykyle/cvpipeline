@@ -30,7 +30,11 @@ def op_ana_det_intrusion(
             continue
 
         for box in item.detections:
-            log.debug(box)
             alert_boxes.append(box.xyxy)
+
+    # 发布推流
+    ctx.publish_frame(ctx.frame)
+
+    log.debug(alert_boxes)
 
     return alert_boxes

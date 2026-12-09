@@ -5,7 +5,7 @@ import logger.log as log
 from config import AppConfig
 import multiprocessing as mp
 from inference.all_model_mgr import init_model_pools
-from stream.worker import init_stream_workers
+from capture.worker import init_capture_workers
 
 
 def main(yaml_path: str):
@@ -28,7 +28,9 @@ def main(yaml_path: str):
     time.sleep(5)
 
     # 逐个启动相机流进程
-    worker_processes = init_stream_workers(cfg.cameras, model_pools)
+    worker_processes = init_capture_workers(
+        cfg.runtime, cfg.stream, cfg.cameras, model_pools
+    )
 
     # 等待所有流进程退出
     for proc in worker_processes:
