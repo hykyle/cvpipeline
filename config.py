@@ -63,8 +63,13 @@ class CameraConfig(BaseModel):
     camera_id: str  # 摄像头唯一标识
     source: str  # 视频流地址，rtsp/rtmp等
     sample_fps: float  # 采样帧率，控制读取帧间隔
-    roi: list[float] | None = None  # 归一化ROI[x1,y1,x2,y2]，值域0~1
     pipeline_ref: str  # 引用预定义流水线名称
+    # 归一化ROI[x1,y1,x2,y2]，值域0~1
+    roi: tuple[float, float, float, float] | None = None
+    # 归一化ZONES[[[x,y]]]，值域0~1
+    zones: list[list[list[float]]] | None = None
+    # roi与zones二选一配置
+
     # 运行时：根据pipeline_ref回填流水线节点列表
     pipeline: list[PipeStep] = Field(default_factory=list)
 

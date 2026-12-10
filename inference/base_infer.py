@@ -13,7 +13,7 @@ import multiprocessing as mp
 class DetectBox:
     """目标检测的对象结构体"""
 
-    xyxy: list[int]  # 边界框
+    xyxy: tuple[int, int, int, int]  # 边界框
     conf: float  # 置信度
     cls_id: int  # 标签id
     cls_name: str  # 标签名称
@@ -32,7 +32,7 @@ class DetectPayload:
 class SegmentMask:
     """分割单目标 mask 信息"""
 
-    xyxy: list[int]
+    xyxy: tuple[int, int, int, int]
     conf: float
     cls_id: int
     cls_name: str

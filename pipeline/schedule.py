@@ -9,6 +9,7 @@ import multiprocessing as mp
 from inference.base_infer import BaseInferPool
 from stream.base_sink import BaseSink
 import logger.log as log
+from utils.crop import crop_roi, crop_zones
 
 
 class FrameContext:
@@ -36,17 +37,17 @@ class FrameContext:
         self.model_pools: dict[str, BaseInferPool] = model_pools
         self.stream = stream
 
-        # 归一化坐标转像素坐标，钳位防止越界
+        # 裁剪roi归一化矩形区域
         if self.camera_cfg.roi:
-            roi = self.camera_cfg.roi
-            x1 = int(np.clip(roi[0] * w, 0, w))
-            y1 = int(np.clip(roi[1] * h, 0, h))
-            x2 = int(np.clip(roi[2] * w, 0, w))
-            y2 = int(np.clip(roi[3] * h, 0, h))
-            if x2 > x1 and y2 > y1:
-                # roi满足x2>x1、y2>y1才作为有效的推理图像
-                self.frame = orig_frame[y1:y2, x1:x2]
-                self.roi_box = (x1, y1, x2, y2)
+            roi_img, roi_bbox = crop_roi(orig_frame, self.camera_cfg.roi)
+            self.frame = roi_img
+            self.roi_box = roi_bbox
+
+        # 裁剪zones多边形区域，合并裁剪多个zone
+        if self.camera_cfg.zones:
+            roi_img, roi_bbox = crop_zones(orig_frame, self.camera_cfg.zones)
+            self.frame = roi_img
+            self.roi_box = roi_bbox
 
     def submit_task(self, model: str, img: np.ndarray) -> str | None:
         """提交任务到指定模型的推理线程池队列"""

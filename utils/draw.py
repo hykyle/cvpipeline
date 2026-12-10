@@ -1,5 +1,8 @@
 import cv2
 import numpy as np
+import requests
+from concurrent.futures import ThreadPoolExecutor
+import logger.log as log
 
 COLOR_MAP = {
     "red": (0, 0, 255),  # 红色
