@@ -21,7 +21,7 @@ def init_capture_workers(
 ) -> list[SpawnProcess]:
     """创建所有视频流的流水线任务进程"""
 
-    # 2. 逐个启动相机流进程
+    # 逐个启动相机流进程
     worker_processes: list[SpawnProcess] = []
     for cam_cfg in cameras:
         # 创建跨进程返回队列: dispatcher --> stream

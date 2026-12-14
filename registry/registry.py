@@ -29,6 +29,8 @@ class Registry:
 
 # 流处理节点注册器：拉流执行单元
 OP_REGISTRY = Registry("operateion")
+INFER_REGISTRY = Registry("inference")
 
 # 快捷装饰器别名，简化组件注册代码书写
 reg_op = OP_REGISTRY.register  # 装饰器：流处理节点
+reg_infer = INFER_REGISTRY.register  # 装饰器：模型推理

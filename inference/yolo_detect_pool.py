@@ -12,6 +12,7 @@ import logger.log as log
 from config import ModelConfig, ModelReplica
 from inference.result_dispatcher import dispatcher
 import inference.base_infer as binfer
+from registry.registry import reg_infer
 
 
 class YoloDetectReplica:
@@ -222,6 +223,7 @@ def _detect_proc_entry(model_cfg: ModelConfig, task_q: mp.Queue, result_q: mp.Qu
             continue
 
 
+@reg_infer("yolo_detect")
 class YoloDetectProcess(binfer.BaseInferPool):
     """对外主进程句柄"""
 

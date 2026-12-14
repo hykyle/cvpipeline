@@ -32,10 +32,10 @@ class FrameContext:
         self.frame = orig_frame  # 用于推理的图像
         self.roi_box = (0, 0, w, h)  # 推理图像在原图的ROI区域
         self.ts = time.time()
-        self.cache: dict[str, Any] = {}
-        self.reply_q: mp.Queue = reply_q
-        self.model_pools: dict[str, BaseInferPool] = model_pools
-        self.stream = stream
+        self.cache: dict[str, Any] = {}  # 流水线间传递临时数据的缓存
+        self.reply_q: mp.Queue = reply_q  # 推理结果回送队列
+        self.model_pools: dict[str, BaseInferPool] = model_pools  # 模型推理池集合
+        self.stream = stream  # 推流输出sink，可选
 
         # 裁剪roi归一化矩形区域
         if self.camera_cfg.roi:

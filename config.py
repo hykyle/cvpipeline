@@ -5,13 +5,6 @@ from enum import Enum
 from pydantic import BaseModel, Field
 
 
-class ModelType(str, Enum):
-    """配置文件限定支持的模型类型"""
-
-    yolo_detect = "yolo_detect"
-    yolo_segment = "yolo_segment"
-
-
 class DecodePolicy(str, Enum):
     """视频解码策略,如硬解失败自动降级软解"""
 
@@ -43,7 +36,7 @@ class ModelReplica(BaseModel):
 
 
 class ModelConfig(BaseModel):
-    model_type: ModelType  # 模型类型(框架_任务)
+    model_type: str  # 模型类型(框架_任务)
     weights: str  # 模型权重文件路径
     conf: float  # 检测置信度阈值
     iou: float  # NMS IOU阈值
