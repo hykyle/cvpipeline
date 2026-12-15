@@ -20,7 +20,7 @@ class RuntimeConfig(BaseModel):
 class StreamConfig(BaseModel):
     """推流输出配置，用于构造 FFmpegSink"""
 
-    url: str | None = None  # 推流目标地址，如 rtmp://srs:1935/live/livestream
+    url: str | None = None  # 推流目标地址，如 rtmp://srs:1935/live
     width: int  # 输出帧宽
     height: int  # 输出帧高
     fps: float  # 输出帧率
@@ -59,9 +59,9 @@ class CameraConfig(BaseModel):
     pipeline_ref: str  # 引用预定义流水线名称
     # 归一化ROI[x1,y1,x2,y2]，值域0~1
     roi: tuple[float, float, float, float] | None = None
-    # 归一化ZONES[[[x,y]]]，值域0~1
+    # 归一化ZONES[[[x,y]]]，值域0~1; roi与zones二选一配置
     zones: list[list[list[float]]] | None = None
-    # roi与zones二选一配置
+    params: dict[str, Any] = Field(default_factory=dict)  # 自定义扩展参数
 
     # 运行时：根据pipeline_ref回填流水线节点列表
     pipeline: list[PipeStep] = Field(default_factory=list)
