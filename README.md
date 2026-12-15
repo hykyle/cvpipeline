@@ -4,7 +4,7 @@
 
 本框架是一套pipeline可配置化的面向目标检测、图像分割等机器视觉的推理服务，采用 **M 流解析进程 + M Pipeline Worker 进程 + N 推理进程** 解耦架构，用于多路视频流的目标检测、实例分割及其混合应用的业务场景。
 
-框架已经内聚解决了多进程多线程之间数据通信的问题，需求开发只需要理解框架的pipeline机制，编排或添加新的业务组件即可。
+框架旨在解决多进程多线程之间数据通信复杂的问题，并将业务逻辑抽象为可配置化的pipeline；需求开发只需要理解框架的pipeline机制，编排或添加新的业务组件即可。
 
 ## 架构说明
 
@@ -17,7 +17,7 @@
 ┌─────────────────────┐                  ┌────────────────────┐
 │  M Pipe Worker 进程 │ <-- 推理调度 -->  │  N 推理进程（GPU）  │
 └───────────┬─────────┘                  └────────────────────┘
-            │                    
+            │              
             ▼
 ┌─────────────────────┐
 │   Pipeline 流程任务  │
@@ -73,7 +73,7 @@ graph TD;
    - 模型加载（YOLO 分割/检测）、TensorRT / ONNX Runtime / PyTorch 推理；
    - 接收多个 Pipeline 发来的推理任务，做任务调度；
    - 集中管理 GPU 资源，避免多进程争抢 CUDA 上下文；
-   - 模型存在多个副本线程，轮询分发、批量处理。
+   - 模型存在多个副本线程，轮询分发、批量处理。[config.py]
 
 ### 业务开发
 
@@ -81,17 +81,28 @@ graph TD;
 
    如果需要添加新的业务逻辑，则需要在components目录下创建新的组件，再在配置文件中编排使用。
 
+   判断已经支持了哪些能力，请以配置代码为准[config.py](./config.py)
+
 ### 服务配置
 
-[config.yaml](./config.yaml)
+配置文件示例：[config.yaml](./config.yaml)
 
 ```YAML
 # 整体架构：配置化串行Pipeline, N路Stream进程 + M路常驻GPU推理进程，N:M模式
 # ==============================
 # 应用主配置文件
 runtime:
-  log_level: INFO # 日志级别：DEBUG / INFO / WARN / ERROR
+  log_level: DEBUG # 日志级别：DEBUG / INFO / WARN / ERROR
   decode_policy: software # 视频解码方式：software / hardware
+
+# ==============================
+# 推流服务配置
+stream:
+  url: rtmp://127.0.0.1/live # 推流服务srs地址
+  width: 1280
+  height: 720
+  fps: 25
+  bitrate: "2M"
 
 # ==============================
 # 模型定义区
@@ -100,7 +111,7 @@ runtime:
 models:
   person_detect:
     model_type: yolo_detect
-    weights: weights/yolov8n.pt
+    weights: weights/yolo26n.pt
     conf: 0.25
     iou: 0.45
     imgsz: 640
@@ -109,7 +120,7 @@ models:
     - { device: "cuda:1", batch_size: 16, batch_wait_ms: 15 }
   person_segment:
     model_type: yolo_segment
-    weights: weights/yolov8n-seg.pt
+    weights: weights/yolo26n-seg.pt
     conf: 0.25
     iou: 0.45
     imgsz: 640
@@ -148,11 +159,11 @@ pipelines:
 cameras:
 - camera_id: gate-01
   source: data/person.mp4
-  sample_fps: 5
+  sample_fps: 25
   pipeline_ref: detect_pipeline
 - camera_id: gate-02
   source: data/person.mp4
-  sample_fps: 5
+  sample_fps: 25
   roi: [ 0.0, 0.0, 0.9, 0.9 ]
   pipeline_ref: det_seg_pipeline
 ```
